@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Alrayah Driving School | Queue Kiosk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,10 +18,6 @@
             <button class="brand" type="button" data-action="restart" aria-label="Restart kiosk">
                 <img src="{{ asset('images/alrayah-logo.png') }}" alt="Alrayah Driving School">
             </button>
-            <div class="header-right">
-                <span class="header-status"><span class="status-dot"></span> Queue management</span>
-                <button class="language-toggle" type="button" data-action="toggle-language">العربية</button>
-            </div>
         </header>
 
         <section class="screen is-active" id="language-screen" data-screen="language">
@@ -110,12 +107,11 @@
                         <span class="ticket-label" data-i18n="ticketNumber">YOUR NUMBER</span>
                         <strong id="ticket-number">A100</strong>
                         <div class="ticket-rule"></div>
-                        <span class="ticket-label" data-i18n="service">SERVICE</span>
-                        <b id="ticket-service">—</b>
+                        <div class="ticket-service-details"><span class="ticket-label" data-i18n="service">SERVICE</span><b id="ticket-service">—</b></div>
                     </div>
                     <div class="ticket-meta">
-                        <span><small data-i18n="mobile">MOBILE</small><b id="ticket-phone">+974 —</b></span>
-                        <span><small data-i18n="issued">ISSUED</small><b id="ticket-date">—</b></span>
+                        <span class="ticket-mobile-details"><small data-i18n="mobile">MOBILE</small><b id="ticket-phone">+974 —</b></span>
+                        <span class="ticket-date-details"><small data-i18n="issued">ISSUED</small><b id="ticket-date">—</b></span>
                     </div>
                     <div class="ticket-bottom"><span data-i18n="thankYou">Thank you for choosing Alrayah</span><span>✦</span></div>
                 </article>
@@ -123,6 +119,45 @@
         </section>
 
         <footer class="kiosk-footer"><span>© {{ date('Y') }} Alrayah Driving School</span><span class="footer-divider"></span><span data-i18n="footer">Your journey starts here</span></footer>
+
+        <button class="settings-trigger" type="button" aria-label="Open kiosk settings" data-action="open-settings"></button>
+        <div class="settings-overlay" id="settings-overlay" hidden>
+            <section class="settings-panel" aria-labelledby="settings-title">
+                <div class="settings-header">
+                    <div><p class="eyebrow">KIOSK ADMINISTRATION</p><h2 id="settings-title">Settings</h2></div>
+                    <button class="settings-close" type="button" data-action="close-settings" aria-label="Close settings">×</button>
+                </div>
+                <div class="settings-tabs" role="tablist">
+                    <button type="button" class="settings-tab is-active" data-tab="services">Services</button>
+                    <button type="button" class="settings-tab" data-tab="ticket">Ticket template</button>
+                </div>
+                <form id="settings-form">
+                    <div class="settings-view is-active" data-view="services">
+                        <p class="settings-intro">Change service numbers and names. English and Arabic names are displayed according to the visitor’s selected language.</p>
+                        <div class="services-editor" id="services-editor"></div>
+                        <button class="add-service" type="button" data-action="add-service">+ Add service</button>
+                    </div>
+                    <div class="settings-view" data-view="ticket">
+                        <p class="settings-intro">Choose what appears on the queue ticket and adjust its appearance.</p>
+                        <div class="settings-fields">
+                            <label>Ticket prefix<input id="setting-ticket-prefix" maxlength="3" placeholder="A"></label>
+                            <label>Ticket color<input id="setting-ticket-color" type="color" value="#681d33"></label>
+                            <label>Ticket number size<input id="setting-ticket-size" type="range" min="44" max="82" step="1"><output id="ticket-size-value">61px</output></label>
+                        </div>
+                        <fieldset class="ticket-options"><legend>Show on ticket</legend><label><input type="checkbox" id="setting-show-service"> Service name</label><label><input type="checkbox" id="setting-show-mobile"> Mobile number</label><label><input type="checkbox" id="setting-show-date"> Date and time</label></fieldset>
+                    </div>
+                    <div class="settings-actions"><p id="settings-feedback" role="status"></p><button class="save-settings" type="submit">Save changes</button></div>
+                </form>
+            </section>
+        </div>
+        <div class="password-overlay" id="password-overlay" hidden>
+            <form class="password-dialog" id="password-form">
+                <button class="password-close" type="button" data-action="close-password" aria-label="Close password prompt">×</button>
+                <span class="lock-icon">⌁</span><h2>Settings access</h2><p>Enter the administrator password to continue.</p>
+                <label for="settings-password">Password</label><input id="settings-password" type="password" autocomplete="current-password" required>
+                <p class="password-error" id="password-error" role="alert"></p><button class="primary-button" type="submit">Open settings</button>
+            </form>
+        </div>
     </main>
     <script src="{{ asset('js/kiosk.js') }}"></script>
 </body>
