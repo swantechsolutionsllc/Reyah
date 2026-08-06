@@ -141,7 +141,7 @@ document.addEventListener('click', (event) => {
 });
 
 mobileInput.addEventListener('input', (event) => updatePhone(event.target.value));
-sendButton.addEventListener('click', createTicket);
+//sendButton.addEventListener('click', createTicket);
 document.getElementById('setting-ticket-size').addEventListener('input', (event) => { document.getElementById('ticket-size-value').textContent = `${event.target.value}px`; });
 document.getElementById('password-form').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -163,3 +163,59 @@ document.getElementById('settings-form').addEventListener('submit', async (event
 fetch('/kiosk-settings').then((response) => response.json()).then((data) => { state.settings = data.settings; applyLanguage('en'); }).catch(async () => {
     state.settings = { services: [], ticket: { prefix: 'A', color: '#681d33', numberSize: 61, showService: true, showMobile: true, showDate: true } };
 });
+const mobileError = document.getElementById('mobile-error');
+
+async function issueTicket() {
+    const service = state.settings.services[state.serviceIndex];
+    const phone = `+974 ${formatPhone(state.phone)}`;
+    const dictionary = content[state.language];
+    const label = sendButton.querySelector('.button-label');
+    const originalLabel = label.textContent;
+
+    mobileError.textContent = '';
+    sendButton.disabled = true;
+    sendButton.classList.add('is-loading');
+    label.textContent = dictionary.sending || originalLabel;
+
+    try {
+        const response = await request('/issue-ticket', {
+            method: 'POST',
+            body: JSON.stringify({ service_code: service.code, mobile: state.phone }),
+        });
+
+        if (response.status === 419) {
+            location.reload();
+            return;
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            mobileError.textContent = data.message
+                || (state.language === 'ar' ? 'تعذر إصدار التذكرة. حاول مرة أخرى.' : 'Could not issue your ticket. Please try again.');
+            return; // stays on this screen — no navigation on error
+        }
+
+        const ticket = data.ticket;
+        const now = new Intl.DateTimeFormat(state.language === 'ar' ? 'ar-QA' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(ticket.issued_at ? new Date(ticket.issued_at) : new Date());
+
+        document.getElementById('ticket-number').textContent = ticket.number;
+        document.getElementById('ticket-service').textContent = serviceName(service);
+        document.getElementById('ticket-phone').textContent = phone;
+        document.getElementById('ticket-date').textContent = now;
+        document.getElementById('success-message').textContent = state.language === 'ar'
+            ? `تم إرسال رقم التذكرة ${ticket.number} إلى رقم الهاتف ${phone}.`
+            : `Ticket no. ${ticket.number} has been sent to mobile no. ${phone}.`;
+
+        applyTicketTemplate();
+        showScreen('success'); // only reached after a successful response
+    } catch (error) {
+        mobileError.textContent = state.language === 'ar' ? 'خطأ في الاتصال. حاول مرة أخرى.' : 'Network error. Please try again.';
+    } finally {
+        sendButton.classList.remove('is-loading');
+        label.textContent = originalLabel;
+        sendButton.disabled = state.phone.length !== 8;
+    }
+}
+
+sendButton.addEventListener('click', issueTicket);

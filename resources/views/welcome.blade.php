@@ -83,7 +83,12 @@
                         <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
                         <button type="button" class="keypad-empty" tabindex="-1" aria-hidden="true"></button><button type="button" data-key="0">0</button><button type="button" data-key="delete" class="keypad-delete" aria-label="Delete last digit">⌫</button>
                     </div>
-                    <button class="primary-button send-button" id="send-sms" type="button" disabled><span data-i18n="sendSms">Send SMS</span><span class="button-arrow">→</span></button>
+                    <button class="primary-button send-button" id="send-sms" type="button" disabled>
+                        <span class="button-label" data-i18n="sendSms">Send SMS</span>
+                        <span class="button-spinner" aria-hidden="true"></span>
+                        <span class="button-arrow">→</span>
+                    </button>
+                    <p class="form-error" id="mobile-error" role="alert"></p>
                     <p class="privacy-note" data-i18n="privacy">Your number is used only to send your queue ticket.</p>
                 </div>
             </div>

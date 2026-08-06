@@ -34,5 +34,12 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'ooredoo' => [
+        'url'          => env('OOREDOO_SMS_URL', 'https://messaging.ooredoo.qa/bms/soap/Messenger.asmx/HTTP_SendSms'),
+        'customer_id'  => env('OOREDOO_CUSTOMER_ID', '6007'),
+        'username'     => env('OOREDOO_USERNAME', 'rdsweb'),
+        'password'     => env('OOREDOO_PASSWORD'),
+        'originator'   => env('OOREDOO_ORIGINATOR', 'RAYAHSCHOOL'),
+    ],
 
 ];

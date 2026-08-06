@@ -40,7 +40,10 @@ return [
     */
 
     'debug' => (bool) env('APP_DEBUG', false),
-
+    
+    'gms_api_url' => env('GMS_API_URL'),
+    'gms_api_client_name' => env('GMS_API_CLIENT_NAME'),
+    'gms_api_password' => env('GMS_API_PASSWORD'),
     /*
     |--------------------------------------------------------------------------
     | Application URL
