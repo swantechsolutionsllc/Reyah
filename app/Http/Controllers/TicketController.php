@@ -27,12 +27,12 @@ class TicketController extends Controller
                 'errors'  => $validator->errors(),
             ], 422);
         }
-        $number = str_pad(random_int(100, 999), 4, '0', STR_PAD_LEFT);
-        return response()->json([
-                'ticket' => [
-                    'number' => $number
-                ],
-            ], 201);
+        // $number = str_pad(random_int(100, 999), 4, '0', STR_PAD_LEFT);
+        // return response()->json([
+        //         'ticket' => [
+        //             'number' => $number
+        //         ],
+        //     ], 201);
         $response = $this->gmsService->issueTicket($request->all());
         if ($response['success']) {
             $ticketNumber = $response['data']['ticketInfo']['TicketStr'];
